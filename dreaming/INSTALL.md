@@ -346,6 +346,15 @@ Log it in `.therapy/maintainer-notes.md`.
 
 Log it in `.therapy/maintainer-notes.md`.
 
+## Updating an install that already has dreams (2026-11-22)
+
+**Growing a file is allowed.** Dreams that read "every file you edit should end no longer than it started" can come to treat any growth as a mistake, and trim true context to stay small. The rule now says growth is fine when the sessions hold context a file lacks, and what it guards against is padding, repetition and guesses.
+
+1. In `.therapy/protocols/dream.md`, in the "Smallest true diff" rule (ground rule 11), add the paragraph that follows it in `templates/dream.md`, starting "Growing a file is allowed, and it is not a mistake."
+2. Nothing else changes. The ingest and audit protocols point back to the ground rules, so they pick it up.
+
+Log it in `.therapy/maintainer-notes.md`.
+
 ## Verify
 
 - `dreams/index.md` and `dreams/flags.md` exist, and keep the `## Log`, `## Open` and `## Closed` headings.

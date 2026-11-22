@@ -127,6 +127,8 @@ Sage's answers were: flags may be asked in sessions (one at a time, gently), vis
 
 ## Changelog
 
+- **2026-11-22:**
+  - **Change:** ground rule 11 ("Smallest true diff") now says growing a file is allowed when the sessions hold context it lacks, so dreams don't read growth as a mistake or trim true context to keep a file small. See INSTALL.md, "Updating an install that already has dreams (2026-11-22)".
 - **2026-11-11:**
   - **Change:** dream review records quoted words the client confirmed in the flag's Answer (`Confirmed words: …`), so the base patch's evidence check treats them as backed. See INSTALL.md, "Updating an install that already has dreams (2026-11-11)".
   - **Change:** audit dreams no longer soften unsupported details. They leave them as written and ask the client once per file, since most turned out to be the client's own words from live tellings. Same INSTALL.md section.
