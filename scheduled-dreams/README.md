@@ -61,3 +61,4 @@ scheduled-dreams/
 ## Changelog
 
 - **2026-11-18:** first release (parts 1–3).
+- **2026-11-26:** `status.py` gets a `Longform:` line that flags a stalled scheduled longform; with a server, maintainer mode no longer offers a longform that's merely due.

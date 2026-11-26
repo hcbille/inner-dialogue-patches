@@ -12,15 +12,19 @@ covered (startup.unprocessed_sessions()). The ingest itself caps its range.
 otherwise (also when there is no merged longform yet: the first one is run by
 hand), and prints the Dream: line.
 With no flag it prints maintainer-mode health lines: the last ingest, notes
-waiting and how long, failed ingest branches and open dream branches on
-origin. It reads `git branch -r` as it is; --fetch runs `git fetch --prune
+waiting and how long, failed ingest branches, open dream branches on origin,
+and a Longform: line. With a server, a longform that is merely due is the
+runner's job, so the line only asks for attention when one has stalled: due,
+no dream/* branch on origin, and main quiet for over STALL_HOURS, so the
+runner had its window and pushed nothing. It reads `git branch -r` as it is; --fetch runs `git fetch --prune
 origin` first. Read-only otherwise: it never edits a file, and it prints
 stems, dates and branch names, never note content.
 
 Works without a server too: with ingests run by hand, the health lines still
 say how many notes wait and whether a failed ingest branch is open. Set
 SCHEDULED = False below so the "over 24 h" warning talks about a by-hand
-ingest instead of a server that may be down.
+ingest instead of a server that may be down, and a due longform is offered
+instead of left to the runner.
 """
 
 import argparse
@@ -37,6 +41,9 @@ ROOT = startup.ROOT
 SCHEDULED = True           # False when ingests only run by hand (INSTALL.md, part 2)
 WAIT_WARN_HOURS = 24
 INGEST_STOP_BRANCHES = 2
+# Quiet window (2 h) plus the longest a run usually takes before the runner
+# would have pushed a dream/* branch. Raise it if your quiet window is longer.
+STALL_HOURS = 6
 
 
 def git(*args):
@@ -72,6 +79,34 @@ def last_ingest_time():
     refs = ["HEAD"] + (["origin/main"] if git("rev-parse", "--verify", "-q", "origin/main") else [])
     out = git("log", "-1", "--format=%ct", "--grep=^Ingest ", *refs)
     return int(out.strip()) if out and out.strip() else None
+
+
+def main_quiet_hours():
+    """Hours since the newest commit on origin/main (else HEAD), or None."""
+    ref = "origin/main" if git("rev-parse", "--verify", "-q", "origin/main") else "HEAD"
+    out = git("log", "-1", "--format=%ct", ref)
+    return hours_ago(int(out.strip())) if out and out.strip() else None
+
+
+def longform_line(dreams):
+    """The Longform: line. With a server, a due longform is the runner's job,
+    so this asks for attention only when one stalled or none has ever merged."""
+    today = dt.date.today()
+    state, _, _, since = startup.dream_state(today, startup.reading_list(today)["startup_bytes"])
+    if state == "none":
+        return "Longform: none merged yet; the first one is run by hand (offer it)"
+    if state not in ("due", "overdue"):
+        return "Longform: not due"
+    if dreams:
+        return "Longform: due; a dream branch is already waiting for review"
+    if not SCHEDULED:
+        return f"Longform: {state} ({since} sessions since the last); offer one"
+    quiet = main_quiet_hours()
+    if quiet is not None and quiet > STALL_HOURS:
+        return (f"Longform: STALLED — {state} ({since} sessions since the last), main quiet "
+                f"{fmt_age(quiet)[:-4]} and no dream branch on origin; check the runner's "
+                "log on the dream server (~/dreamer.log) or offer one by hand")
+    return f"Longform: {state}; the server will run it in the next quiet window"
 
 
 def note_time(name):
@@ -122,6 +157,7 @@ def health():
                      "(longform/audit waiting for review; ingest paused)")
     else:
         lines.append("Open dream branches on origin: none")
+    lines.append(longform_line(dreams))
     return lines
 
 

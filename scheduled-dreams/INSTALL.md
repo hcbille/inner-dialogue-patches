@@ -239,7 +239,7 @@ Test:
   > - **"ingest"** / "run an ingest": launch the `dreamer` subagent with the prompt "Run an ingest per .therapy/protocols/dream-ingest.md." It leaves a local `ingest/<id>` branch and runs the gate. If the gate passed, squash-merge it as `dream-ingest.md` Phase 5 says (no review needed), and tell the client in a line or two what its report says. If it failed, tell them the reasons and let them choose to fix or delete the branch. Never during a therapy session.
 
   And for "undo the last dream", add: "For an ingest, 'Undoing an ingest'; for a failed ingest branch, 'Failed ingests'."
-- **Maintainer mode's status step:** after the `Dream` line, also run `python3 .therapy/scripts/scheduled/status.py` and mention, in the same line, notes waiting for an ingest (offer one), failed ingest branches, and dream branches waiting for review.
+- **Maintainer mode's status step:** run `python3 .therapy/scripts/scheduled/status.py` (it replaces checking the startup script's `Dream` line) and mention, in one line, notes waiting for an ingest (offer one), failed ingest branches, dream branches waiting for review, and its `Longform:` line when it says to offer one.
 - **`dream_metrics.py`:** after the "Undreamed sessions" line, add one more:
 
   ```python
@@ -324,6 +324,7 @@ Check `.github/workflows/` (or the host's equivalent) for anything that auto-mer
 5. **`dream-review.md`:** a dream the server ran exists only on `origin`, so start the review with `git fetch --prune origin`, then `git checkout dream/YYYY-MM-DD`. Failed ingests are on `origin` too; the runner's log is `~/dreamer.log` on the server.
 6. **`commands.md`:**
    - Maintainer mode's status step also mentions `status.py`'s warning when a note has waited over 24 hours, which usually means the server is down or its timer is off.
+   - The server runs due longforms, so maintainer mode no longer offers one just because it's due. Change the status step to mention dreams only when something needs the client: a `Longform: STALLED` line (offer to check the server's `~/dreamer.log` or run one by hand), `Longform: none merged yet`, the 24-hour warning, failed ingest branches, or dream branches waiting for review. Otherwise it says nothing about dreams.
    - Add a command:
 
    > **"turn scheduled dreams off"** / "on": the runner is a systemd user timer on the dream server. Off: `ssh <server> 'systemctl --user disable --now dreamer.timer'`. On: `ssh <server> 'systemctl --user enable --now dreamer.timer'`. Run it only when the client asks, and log it. While it's off, notes wait for a by-hand ingest.
@@ -341,6 +342,13 @@ Check `.github/workflows/` (or the host's equivalent) for anything that auto-mer
 ## Updating an install that already has dreams
 
 Nothing to update. This patch is new as of 2026-11-18, and the `dreaming` patch itself didn't change. An install with `dreaming` parts 1–3 can start at part 1 here.
+
+## Updating an install that already has scheduled dreams (2026-11-26)
+
+**Maintainer mode stops offering a longform the server will run anyway.** With part 3, the runner starts a due longform in its next quiet window, so offering one in maintainer mode only invites a duplicate run. Instead, `status.py` now says when a due longform has stalled.
+1. In `.therapy/scripts/scheduled/status.py`, add `STALL_HOURS = 6` and the `main_quiet_hours()` and `longform_line()` functions from the template, and append `longform_line(dreams)` as the last health line. If your quiet window is longer than 2 hours, raise `STALL_HOURS` by the same amount.
+2. Rewrite maintainer mode's status step in `.therapy/commands.md`: run `status.py` (and the startup script's dream-flags line, if the install has one), and mention dreams only when something needs the client: `Longform: STALLED` (offer to check the server's `~/dreamer.log` or run one by hand), `Longform: none merged yet` (offer the first), the 24-hour ingest warning, failed ingest branches, dream branches waiting for review. Otherwise say nothing about dreams.
+3. Part 2 only (`SCHEDULED = False`): nothing changes in behaviour; the `Longform:` line says when one is due and to offer it.
 
 ## Verify
 
