@@ -33,7 +33,8 @@ Record the answers in the log entry.
 
 1. **How far to go.** Part 1 only, parts 1–2, or all three. Part 3 puts a full copy of the notes on a second machine and gives that machine push access to the repo. Some clients won't want that, and parts 1–2 work fine without it.
 2. **Boundary subjects** (part 2). Ingests land unreviewed, so the gate refuses any change to certain files and any added line with certain names. List the subjects the client has asked the assistant never to raise first (`dreaming`'s rule 9), their files, and any working document the client asked dreams to leave alone. These go in `gate.py`'s `PROTECTED` and `NEVER_ADD`.
-3. **Where the server runs** (part 3). A machine the client controls, always on, on a network they trust. Not a cloud sandbox that keeps transcripts. Decide whether it's backed up. The reference deliberately leaves it out of backups: the repo is the backup, and every backup is another copy of the notes.
+3. **Whether longform dreams need review** (part 4, optional). By default every longform dream waits for the client's review. Part 4 lets one land by itself when a second gate passes, the way ingests do. Offer it only once several longforms have merged with small or no edits, and only if the client says they trust it. The reference client chose it after about a month of reviews.
+4. **Where the server runs** (part 3). A machine the client controls, always on, on a network they trust. Not a cloud sandbox that keeps transcripts. Decide whether it's backed up. The reference deliberately leaves it out of backups: the repo is the backup, and every backup is another copy of the notes.
 
 ---
 
@@ -337,6 +338,42 @@ Check `.github/workflows/` (or the host's equivalent) for anything that auto-mer
 - Read the first few ingest reports with the client.
 - When the first scheduled longform dream appears as a `dream/*` branch, review it as usual. Its `## Ingest fixes` section is the best measure of whether ingests can be trusted.
 
+## Part 4 — Longform dreams land without review (optional)
+
+The longform dream gets its own gate, and a dream that passes lands on `main` like an ingest. A dream that fails goes to review as before. Audit dreams always stay reviewed: their unsupported claims need the client. Only install this when the client asks for it (decision 3).
+
+What the longform gate checks (`gate.py --kind longform`):
+- one commit, `Dream <YYYY-MM-DD>: …`, on top of the base;
+- paths: `context/**` (not `LF_PROTECTED`), the profile, `sessions/index.md` (added lines only), the report, `dreams/index.md`, `dreams/flags.md`, `dreams/backlog.md`; deletes only of small context stubs, renames only `pending-` → dated events;
+- no boundary subject's name in more places than before, their own files aside;
+- no file losing more than 35% of its lines or bytes;
+- every "How to hold it" line in a summary kept word for word, or folded into the summary's rules with its quotes, 90% of its words and 75% of each sentence's words, and no "never"/"don't"/"not" lost outside quotes;
+- the profile changed only with `BLOCK · PROFILE` or `ANSWER · PROFILE` lines in the report, no more new date stamps than such lines, and Things to Never Do untouched;
+- `evidence_check.py --commit HEAD`;
+- the report says `merged`, and `dreams/index.md` gains one line saying `merged`.
+
+### 4.1 The scripts
+1. Take `gate.py` and `run.sh` from the templates (or apply their `--kind longform` and `land()` changes to yours). In `gate.py`, set `LF_PROTECTED` (working documents only) and `BOUNDARY_FILES` (the boundary subjects' own files), next to `PROTECTED` and `NEVER_ADD`.
+2. On the server, set `DREAMER_LONGFORM_LANDS=1` in the runner's environment (the systemd unit's `Environment=`). Without it, every longform is still pushed for review.
+3. The startup script: a flag left unasked for 14 days now goes to maintainer mode, not to "dream review" (rename the printed line to "waiting for maintainer mode"), and a status `open (released YYYY-MM-DD)` restarts its 14-day clock, the same way `open (re-saved …)` does.
+
+### 4.2 The protocols
+- **`dream.md`:**
+  - The intro: a longform lands when its gate passes, and goes to review when it fails. Nobody reviews it first, so anything that needs the client's yes goes to `dreams/flags.md` as a flag, never into a file.
+  - Phase 0 (answered flags): an ingest's flags are now `waiting for the longform (ingest …)`. The longform settles each one from the notes or releases it as `open (released YYYY-MM-DD)`, so a session may ask it. An answered profile flag is applied to the profile with the client's words and the date they gave it, labelled `ANSWER · PROFILE`.
+  - PROPOSE and rule 7: each profile proposal also becomes a flag titled `Profile: <item>`, with the current and proposed text.
+  - Phase 5: the report says `**Status:** merged` and the index line `outcome: merged`. Commit once, then run `gate.py --kind longform --base main` (`origin/main` on the server), and fix and amend until it passes or give the reasons. Don't push: the runner, or the maintainer session by hand, lands it.
+- **`dream-ingest.md`:** the flag status becomes `waiting for the longform (ingest …)`.
+- **`dream-flags.md`:** profile proposals and released ingest flags arrive as ordinary flags; a flag unasked for 14 days goes to maintainer mode ("show my dream flags"); answering a `Profile:` flag in a session still changes no file.
+- **`dream-review.md`:** the intro says it's for a longform whose gate failed, for every audit, and for undoing. The flags section takes "waiting for maintainer mode" and `waiting for the longform` flags, and the same steps answer flags outside a review.
+- **`dream-audit.md`:** its diff checks skip the longform gate, since an audit always goes to review.
+- **`dreamer.md`:** on the client's machine, the dreamer stays on its branch and doesn't push; the maintainer session gates and lands it.
+- **`commands.md`:** "dream" by hand runs the gate on the dreamer's branch, then fast-forwards `main` to it and pushes on a pass, or offers the review on a fail. "show my dream flags" applies a confirmed `Profile:` flag to the profile at once, with today's stamp, and closes it. The dreams intro and the maintainer-mode status step name the new behaviour.
+- **CLAUDE.md's** pointer to the dream protocols says longforms land when their gate passes.
+
+### 4.3 Check it
+Before turning it on, run the gate against the last two or three longforms as they would have been written: check out each dream commit, set its Status and index outcome to `merged`, amend, and run `gate.py --kind longform --base HEAD~1`. They should pass. Then try a few deliberate breaks on a throwaway branch (drop a rule from a summary, add a boundary name to the index, edit Things to Never Do, delete a large file): each should fail.
+
 ---
 
 ## Updating an install that already has dreams
@@ -355,6 +392,10 @@ Nothing to update. This patch is new as of 2026-11-18, and the `dreaming` patch 
 **The 24-hour warning no longer blames the server when ingests are paused on purpose.** Ingests pause while a dream branch waits for review, and stop at two failed ingest branches. Either one makes notes wait over 24 hours, and `status.py` used to call that "the dream server is likely down", which sends the maintainer to check a server that's fine.
 1. In `.therapy/scripts/scheduled/status.py`, in `health()`, read the `ingest/` and `dream/` branches before the notes-waiting lines, and work out what's blocking ingests: an open dream branch, or at least `INGEST_STOP_BRANCHES` failed ingest branches (only when `SCHEDULED` is true). When the wait passes 24 hours and something is blocking, print an info line naming it ("…waiting on the dream review…, not a server problem") instead of the warning. Reuse the two branch lists for the later lines rather than reading them again. The template has the full change.
 2. Part 2 only (`SCHEDULED = False`): nothing changes.
+
+## Updating an install that already has scheduled dreams (2026-11-29)
+
+**Part 4 is new: longform dreams can land without review.** It's optional, and nothing changes until the client asks for it (decision 3). If they do, follow part 4 in full. The templates' `gate.py` and `run.sh` are safe to take either way: `--kind longform` only runs when asked, and the runner keeps pushing every longform for review unless `DREAMER_LONGFORM_LANDS=1` is set.
 
 ## Verify
 

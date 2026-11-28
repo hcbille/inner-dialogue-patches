@@ -162,6 +162,19 @@ If this install runs on a Mac (`echo $SHELL` shows `/bin/zsh`), copy `templates/
 
 If startup loads the memory folder by glob, it's picked up automatically; otherwise add it to the startup list.
 
+### 8. Mentions off the startup list (optional, added 2026-11-29)
+
+If the install reads `context/mentions.md` (names mentioned only briefly so far) at every session start, the hook can take that job over: it matches each entry's name and injects that one entry's line, marked as an unverified pointer, once per session. The startup reading gets smaller by the size of the file. Ask the client first; some prefer the file read in full.
+
+1. In the hook, set `MATCH_MENTIONS = True`.
+2. Fill `MENTION_SKIP` and `MENTION_CASED` from this install's `mentions.md`. Print what the hook extracts and read it:
+   ```bash
+   python3 -c "import importlib.util as u; s=u.spec_from_file_location('c','.therapy/hooks/context-loader.py'); m=u.module_from_spec(s); s.loader.exec_module(m); [print(n, '(cased)' if c else '', '|', e[:50]) for n,c,e in m.build_mentions()]"
+   ```
+   The name is the part before ` — `, split on `/`, `,`, `×` and ` and `; quoted nicknames count, and other parentheticals are descriptors. Put descriptor words the split leaves behind (a nationality, a role) in `MENTION_SKIP`, and names that are also everyday words in either of the client's languages in `MENTION_CASED`, so they only match when capitalised.
+3. Take `context/mentions.md` off the startup list (in the reference startup script, `CONTEXT_TRIO`).
+4. Update the wording that says the file is read at startup: the instructions file's startup list and its paragraph about the hook, the header of `mentions.md` (and say there that the hook matches the part before ` — `), and the context guide.
+
 ---
 
 ## VERIFY
@@ -183,3 +196,9 @@ Then test one topic-links keyword the same way, and any `FILE_NOTES` file (the n
 Log everything in `.therapy/maintainer-notes.md`: what changed, which files, how many topic links were built and which subjects they cover, which file notes were chosen (and that the client was asked about any boundary file), and anything skipped.
 
 **Honest limit:** the hook makes missed context much less likely, not impossible. It can't see what was actually read, and after a compaction it won't re-flag files it already flagged that session.
+
+---
+
+## Updating an install that already has the context loader (2026-11-29)
+
+**The hook can now cover `mentions.md`.** Take the template's `MENTIONS`, `MATCH_MENTIONS`, `MENTION_PREFIX`, `MENTION_SKIP`, `MENTION_CASED`, `mention_names()`, `build_mentions()` and `mention_matches()`, and the new `main()`, which injects a matched entry under its own heading and remembers it in the same state file. With `MATCH_MENTIONS = False` (the default) nothing changes. To use it, follow step 8.

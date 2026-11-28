@@ -14,9 +14,14 @@ What it matches:
     of [[target|label]] links, "A / B" splits, and "(Parenthetical)" names;
   - a person's first name when the display name is "First Last";
   - `aliases:` in each context file's frontmatter;
-  - the keywords in `context/topic-links.md`.
+  - the keywords in `context/topic-links.md`;
+  - optionally, the names in `context/mentions.md` (MATCH_MENTIONS, for an
+    install that takes mentions.md off the startup list). A mention has no
+    file, so its whole entry line is injected instead, marked as an
+    unverified pointer.
 Matching is case-insensitive on whole words, and accepts a trailing
-possessive ("Annas", "Anna's").
+possessive ("Annas", "Anna's"). Mention names that are also everyday words
+(MENTION_CASED) match only when capitalised.
 
 What it skips:
   - Core and unexpired Active files (startup.py already loads them);
@@ -58,6 +63,19 @@ GENERIC_ALIASES = {
 #       "but never name them first. Wait for the client to."
 #   ),
 FILE_NOTES = {}
+
+MENTIONS = CONTEXT / "mentions.md"
+# Set True when mentions.md is off the startup list (INSTALL.md, "Updating ...
+# 2026-11-29"): the hook then injects a mention's entry line when its name comes up.
+MATCH_MENTIONS = False
+MENTION_PREFIX = "mention:"  # state key prefix, so mentions and files share one state file
+# Words a mention's name part yields that aren't names of their own. Fill in
+# from this install's mentions.md (INSTALL step); these are examples.
+MENTION_SKIP = {"the", "and", "plan", "early", "mother", "father"}
+# Mention names that are also everyday words: matched only when written with a
+# capital letter, so "a river" doesn't fire for River. Fill in from this
+# install's mentions.md; these are examples.
+MENTION_CASED = {"river", "sunny", "max", "match", "may", "will", "rose"}
 
 ENTRY_RE = re.compile(r"^- (.+?)\s*\(`([^`]+\.md)`\)")
 STATUS_RE = re.compile(r"\*\*(Core|Active)(?: \((\d{4}-\d{2}-\d{2})\))?\*\*")
@@ -166,6 +184,55 @@ def build_map(today):
     return amap
 
 
+def mention_names(name_part):
+    """Names in a mentions.md entry's name part, e.g. "Grandpa (dad's side)"
+    -> {"Grandpa"}; "Ana, Ben, Cleo" -> all three; "Josephine ("Jo")" ->
+    both; "Brand / Product × Collab" -> each side."""
+    raw = name_part.replace("*", "")
+    names = set()
+    # Quoted nicknames count ("Jo"); other parentheticals are descriptors
+    # ("(work)", "(Acme)") and would fire on every mention of the company.
+    for inner in re.findall(r'"([^"]+)"', raw):
+        names.add(inner)
+    plain = PAREN_RE.sub("", raw)
+    plain = re.sub(r'"[^"]*"', "", plain)
+    for part in re.split(r"\s*(?:/|,|×| and )\s*", plain):
+        part = part.strip(" .'\"")
+        if part:
+            names.add(part)
+    out = set()
+    for n in names:
+        n = clean(n).strip(" ,")
+        if len(n) >= MIN_ALIAS_LEN and n.lower() not in MENTION_SKIP and not n[:1].isdigit():
+            out.add(n)
+    return out
+
+
+def build_mentions():
+    """[(name, case_sensitive, entry line)] for every entry in mentions.md."""
+    if not MENTIONS.exists():
+        return []
+    out = []
+    for line in MENTIONS.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("- ") or " — " not in line:
+            continue
+        name_part = line[2:].split(" — ", 1)[0]
+        for name in mention_names(name_part):
+            out.append((name, name.lower() in MENTION_CASED, line.strip()))
+    return out
+
+
+def mention_matches(prompt, mentions):
+    """{entry line: matched name} for mentions named in the prompt."""
+    text = prompt.replace("’", "'")
+    hits = {}
+    for name, cased, entry in mentions:
+        pattern = r"(?<!\w)" + re.escape(name) + r"(?:'?s|s')?(?!\w)"
+        if re.search(pattern, text, 0 if cased else re.I):
+            hits.setdefault(entry, name)
+    return hits
+
+
 def matches(prompt, amap):
     text = prompt.lower().replace("’", "'")
     hits = {}
@@ -206,23 +273,41 @@ def main():
     session_id = str(payload.get("session_id") or "no-session")
 
     hits = matches(prompt, build_map(dt.date.today()))
-    if not hits:
+    mhits = {}
+    if MATCH_MENTIONS:
+        try:
+            mhits = mention_matches(prompt, build_mentions())
+        except Exception:
+            mhits = {}  # a malformed mentions.md must not cost the file hits
+    if not hits and not mhits:
         return
     state_path, flagged = load_state(session_id)
     new = {rel: alias for rel, alias in hits.items() if rel not in flagged}
-    if not new:
+    new_m = {e: n for e, n in mhits.items() if MENTION_PREFIX + e[:120] not in flagged}
+    if not new and not new_m:
         return
 
-    lines = [
-        "Context files for subjects in the client's message (per CLAUDE.md, read each "
-        "one before replying on that subject, silently, unless you've already "
-        "read it this session):"
-    ]
-    for rel in sorted(new):
-        line = f"- {rel} (matched \"{new[rel]}\")"
-        if rel in FILE_NOTES:
-            line += f" | {FILE_NOTES[rel]}"
-        lines.append(line)
+    lines = []
+    if new:
+        lines.append(
+            "Context files for subjects in the client's message (per CLAUDE.md, read each "
+            "one before replying on that subject, silently, unless you've already "
+            "read it this session):")
+        for rel in sorted(new):
+            line = f"- {rel} (matched \"{new[rel]}\")"
+            if rel in FILE_NOTES:
+                line += f" | {FILE_NOTES[rel]}"
+            lines.append(line)
+    if new_m:
+        if lines:
+            lines.append("")
+        lines.append(
+            "Brief mentions from context/mentions.md for names in the client's message. "
+            "These are unverified pointers, not facts: use them to recognise the "
+            "name, check the session note before relying on a detail, and if the "
+            "name may be someone else, ask rather than assume:")
+        for entry in sorted(new_m):
+            lines.append(f"{entry} (matched \"{new_m[entry]}\")")
 
     print(json.dumps({
         "hookSpecificOutput": {
@@ -235,7 +320,8 @@ def main():
     try:
         CACHE.mkdir(parents=True, exist_ok=True)
         prune_state()
-        state_path.write_text(json.dumps(sorted(flagged | set(new))), encoding="utf-8")
+        keys = set(new) | {MENTION_PREFIX + e[:120] for e in new_m}
+        state_path.write_text(json.dumps(sorted(flagged | keys)), encoding="utf-8")
     except OSError:
         pass
 

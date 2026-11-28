@@ -8,7 +8,10 @@
 # window (no commit on origin/main for 2 h); pause while any dream/* branch is
 # on origin, stop at 2 failed ingest/* branches; run an ingest if notes are
 # waiting, gate it, land it on main (pass) or push the branch for review
-# (fail); then run a longform if one is due and push its dream/* branch.
+# (fail); then run a longform if one is due and push its dream/* branch for
+# review. With DREAMER_LONGFORM_LANDS=1 (INSTALL.md, part 4) the longform is
+# gated the same way instead (gate.py --kind longform) and lands on main on a
+# pass; only a fail is pushed for review.
 # The agent commits on its branch and never pushes; only this script pushes,
 # with DREAMER_RUNNER_PUSH=1, which the pre-push hook requires.
 #
@@ -24,6 +27,7 @@
 #   DREAMER_STATE_DIR      lock and per-window state     (~/.local/state/dreamer)
 #   DREAMER_QUIET_SECS     quiet window                  (7200)
 #   DREAMER_AGENT_TIMEOUT  max agent run time, for timeout(1)  (4h)
+#   DREAMER_LONGFORM_LANDS 1: a longform that passes its gate lands unreviewed (0)
 #   CLAUDE_BIN             Claude Code CLI               (claude)
 #
 # The whole script is one function called on the last line, so bash has read
@@ -38,6 +42,7 @@ main() {
   STATE="${DREAMER_STATE_DIR:-$HOME/.local/state/dreamer}"
   local quiet_secs="${DREAMER_QUIET_SECS:-7200}"
   AGENT_TIMEOUT="${DREAMER_AGENT_TIMEOUT:-4h}"
+  LONGFORM_LANDS="${DREAMER_LONGFORM_LANDS:-0}"
   CLAUDE="${CLAUDE_BIN:-claude}"
   ENV_FILE="$env_file"
   TRANSCRIPTS="$HOME/.claude/projects"
@@ -355,12 +360,23 @@ run_ingest() {
     return 0
   fi
 
-  # Land: the gate guarantees one commit on top of base, so that commit is the
-  # squash. Fast-forward main to it, or replay it if main moved meanwhile.
-  local commit target
+  if ! land ingest "$branch" "$base" "${range:-range unknown}"; then
+    RESULT="discarded"; return 0
+  fi
+  log ingest merged "${range:-range unknown}"
+  forget_transcript
+  RESULT="merged"
+}
+
+# land <kind> <branch> <base> <range>: the gate guarantees one commit on top of
+# base, so that commit is the squash. Fast-forward main to it, or replay it if
+# main moved meanwhile (and gate the replay). Returns 1, logged as discarded,
+# when it can't land this window.
+land() {
+  local kind="$1" branch="$2" base="$3" range="$4" commit target
   commit="$(git rev-parse "$branch")"
   if ! git fetch -q origin; then
-    log ingest discarded "fetch before landing failed; retry next window"; RESULT="discarded"; return 0
+    log "$kind" discarded "fetch before landing failed; retry next window"; return 1
   fi
   if [ "$(git rev-parse origin/main)" = "$base" ]; then
     target="$commit"
@@ -368,25 +384,23 @@ run_ingest() {
     git checkout -q -f --detach origin/main
     if ! git cherry-pick --allow-empty-message "$commit" >/dev/null 2>&1; then
       git cherry-pick --abort >/dev/null 2>&1 || true
-      log ingest discarded "${range:-range unknown} · main moved and the commit conflicts; retry next window"
-      RESULT="discarded"; return 0
+      log "$kind" discarded "$range · main moved and the commit conflicts; retry next window"
+      return 1
     fi
-    if ! python3 .therapy/scripts/scheduled/gate.py --base origin/main >/dev/null 2>&1; then
-      log ingest discarded "${range:-range unknown} · main moved and the replayed commit fails the gate; retry next window"
-      RESULT="discarded"; return 0
+    if ! python3 .therapy/scripts/scheduled/gate.py --kind "$kind" --base origin/main >/dev/null 2>&1; then
+      log "$kind" discarded "$range · main moved and the replayed commit fails the gate; retry next window"
+      return 1
     fi
     target="$(git rev-parse HEAD)"
   fi
   if ! runner_push "$target" refs/heads/main; then
-    log ingest discarded "${range:-range unknown} · push to main refused (main moved?); retry next window"
-    RESULT="discarded"; return 0
+    log "$kind" discarded "$range · push to main refused (main moved?); retry next window"
+    return 1
   fi
   git fetch -q origin || true
   git checkout -q -f -B main "$target"
   git branch -q -D "$branch" 2>/dev/null || true
-  log ingest merged "${range:-range unknown}"
-  forget_transcript
-  RESULT="merged"
+  return 0
 }
 
 # --- longform ----------------------------------------------------------------
@@ -408,13 +422,42 @@ run_longform() {
   if [ "$commits" = "0" ]; then
     log longform error "branch has no commit; nothing pushed"; mark_attempted longform; return 0
   fi
-  local remote
+  git checkout -q -f "$branch"
+  git reset -q --hard
+  git clean -q -fd
+
+  # Gate (part 4): a pass lands on main unreviewed; a fail goes to review.
+  # Without part 4, every longform goes to review.
+  local range gate_rc=0 gate_out=""
+  range="$(git diff -U0 "$base" "$branch" -- dreams/index.md 2>/dev/null \
+    | sed -n 's/^+- [0-9-]* · \(covered [^·]*\)·.*/\1/p' | head -n1)"
+  range="${range% }"
+  if [ "$LONGFORM_LANDS" = "1" ]; then
+    gate_out="$(python3 .therapy/scripts/scheduled/gate.py --kind longform --base "$base" 2>&1)" || gate_rc=$?
+  else
+    gate_rc=1
+  fi
+  if (( gate_rc == 0 )); then
+    if land longform "$branch" "$base" "${range:-range unknown}"; then
+      log longform merged "${range:-range unknown} · gate passed, no review"
+      forget_transcript
+    else
+      mark_attempted longform  # an Opus run isn't repeated in the same window
+    fi
+    return 0
+  fi
+  local reasons remote
+  reasons="$(printf '%s\n' "$gate_out" | grep -c '^- ' || true)"
   remote="$(free_remote_name "$branch")"
   if runner_push "$branch" "refs/heads/$remote"; then
-    log longform pushed "$remote · $commits commit(s) · waiting for review"
+    if [ "$LONGFORM_LANDS" = "1" ]; then
+      log longform gate-failed "${range:-range unknown} · $reasons reason(s) · $remote pushed for review"
+    else
+      log longform pushed "$remote · waiting for review"
+    fi
     forget_transcript
   else
-    log longform error "pushing the dream branch failed"; mark_attempted longform
+    log longform error "gate failed ($reasons reason(s)) and pushing the dream branch failed"; mark_attempted longform
   fi
 }
 

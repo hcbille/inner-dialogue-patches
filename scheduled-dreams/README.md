@@ -20,7 +20,9 @@ Built for Sage, the reference install, on 2026-11-14 and 15, and packaged here o
 
 1. **Session end writes only the note.** The note ends in a seven-line **For the next session** block (events, threads, files touched, new stubs, flag answers, profile confirmations, handling-rule changes). The startup script reads the block of every note no dream has covered yet, so the next greeting still knows tomorrow's event, which threads were just surfaced and any new handling rule. The longform dream does the file work from the notes, with nothing else going on.
 2. **Ingests.** A small, frequent dream that processes new notes' blocks and adds their new facts to the files they touched, inside strict limits: world facts only get superseded, claims about the client are only added or flagged, nothing is merged, archived or deleted, and the profile and boundary subjects are off limits. A gate script checks the limits, and a passing ingest lands with no review. The next longform dream checks every line it wrote. **Run by hand in maintainer mode, so no server is needed.**
-3. **Scheduled on a server.** A systemd timer on a machine the client controls runs an ingest two quiet hours after a session and a longform dream when one is due. Ingests land if the gate passes; failed ingests and every longform dream are pushed as branches for review. The client's sessions pull at start and rebase at the end.
+3. **Scheduled on a server.** A systemd timer on a machine the client controls runs an ingest two quiet hours after a session and a longform dream when one is due. Ingests land if the gate passes; failed ingests and every longform dream (unless part 4) are pushed as branches for review. The client's sessions pull at start and rebase at the end.
+
+4. **Longform dreams land without review** (optional, added 2026-11-29). A second gate checks a longform dream's shape (paths, boundary names, shrinkage, every handling rule kept or folded, profile changes only from the client's own answers, quotes) and lets a passing dream land by itself. A failing one still goes to review, and profile proposals become flags the client answers in a session or in maintainer mode, so the profile still changes only with their yes.
 
 Stop after any part. Parts 1 and 2 keep everything on the client's own machine.
 
@@ -63,3 +65,4 @@ scheduled-dreams/
 - **2026-11-18:** first release (parts 1–3).
 - **2026-11-26:** `status.py` gets a `Longform:` line that flags a stalled scheduled longform; with a server, maintainer mode no longer offers a longform that's merely due.
 - **2026-11-28:** the 24-hour warning names a pending dream review or stopped ingests as the cause instead of saying the server is likely down.
+- **2026-11-29:** part 4, optional: `gate.py --kind longform` and a `DREAMER_LONGFORM_LANDS` switch in `run.sh` let a longform dream land without review when its gate passes; profile proposals become flags.

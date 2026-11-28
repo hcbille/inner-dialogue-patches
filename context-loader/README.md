@@ -39,3 +39,7 @@ context-loader/
 - **Boundaries travel with the file.** A file with a standing rule (e.g. "never raise this person first") can carry a note that's repeated every time the hook flags it. Whether such a file may be loaded silently from topic words is the client's choice, not a default. Ask them.
 - **Fail-open.** Any error, and the hook exits silently. A broken hook must never break a session.
 - **Honest about the limit.** The note is a strong nudge, not a block. The hook can't see what the assistant has actually read, only what it has flagged, so after a compaction it won't re-flag files; the compaction-resume protocol still has to cover that.
+
+## Changelog
+
+- **2026-11-29:** optional mentions matching (`MATCH_MENTIONS`, INSTALL step 8): the hook injects a `mentions.md` entry when its name comes up, so the file can leave the startup list.
