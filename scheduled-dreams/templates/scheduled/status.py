@@ -130,6 +130,17 @@ def health():
     else:
         lines.append("Last ingest: none yet")
 
+    # With a server, ingests pause while a dream/* branch waits for review and
+    # stop at INGEST_STOP_BRANCHES failed ingest/* branches. Either one explains
+    # a long wait, so the "server likely down" warning only fires when neither does.
+    failed = remote_branches("ingest/")
+    dreams = remote_branches("dream/")
+    blocked_by = None
+    if SCHEDULED:
+        blocked_by = ("the dream review (ingests are paused until it's merged)" if dreams
+                      else "the failed ingest branches (ingests are stopped)"
+                      if len(failed) >= INGEST_STOP_BRANCHES else None)
+
     waiting = startup.unprocessed_sessions()
     if waiting:
         ts = note_time(waiting[0])
@@ -137,13 +148,16 @@ def health():
         lines.append(f"Notes waiting for an ingest: {len(waiting)} ({waiting[0][:-3]} → {waiting[-1][:-3]}); "
                      f"oldest arrived {fmt_age(age) if age is not None else 'at an unknown time'}")
         if age is not None and age > WAIT_WARN_HOURS:
-            why = ("the dream server is likely down, or its timer is off" if SCHEDULED
-                   else "offer an ingest")
-            lines.append(f"WARNING: {waiting[0][:-3]} has waited over {WAIT_WARN_HOURS} h; {why}")
+            if blocked_by:
+                lines.append(f"{waiting[0][:-3]} has waited over {WAIT_WARN_HOURS} h, "
+                             f"waiting on {blocked_by}, not a server problem")
+            else:
+                why = ("the dream server is likely down, or its timer is off" if SCHEDULED
+                       else "offer an ingest")
+                lines.append(f"WARNING: {waiting[0][:-3]} has waited over {WAIT_WARN_HOURS} h; {why}")
     else:
         lines.append("Notes waiting for an ingest: none")
 
-    failed = remote_branches("ingest/")
     if failed:
         stopped = len(failed) >= INGEST_STOP_BRANCHES
         lines.append(f"Failed ingest branches on origin: {len(failed)} ({', '.join(failed)})"
@@ -151,7 +165,6 @@ def health():
     else:
         lines.append("Failed ingest branches on origin: none")
 
-    dreams = remote_branches("dream/")
     if dreams:
         lines.append(f"Open dream branches on origin: {', '.join(dreams)} "
                      "(longform/audit waiting for review; ingest paused)")

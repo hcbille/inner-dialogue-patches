@@ -350,6 +350,12 @@ Nothing to update. This patch is new as of 2026-11-18, and the `dreaming` patch 
 2. Rewrite maintainer mode's status step in `.therapy/commands.md`: run `status.py` (and the startup script's dream-flags line, if the install has one), and mention dreams only when something needs the client: `Longform: STALLED` (offer to check the server's `~/dreamer.log` or run one by hand), `Longform: none merged yet` (offer the first), the 24-hour ingest warning, failed ingest branches, dream branches waiting for review. Otherwise say nothing about dreams.
 3. Part 2 only (`SCHEDULED = False`): nothing changes in behaviour; the `Longform:` line says when one is due and to offer it.
 
+## Updating an install that already has scheduled dreams (2026-11-28)
+
+**The 24-hour warning no longer blames the server when ingests are paused on purpose.** Ingests pause while a dream branch waits for review, and stop at two failed ingest branches. Either one makes notes wait over 24 hours, and `status.py` used to call that "the dream server is likely down", which sends the maintainer to check a server that's fine.
+1. In `.therapy/scripts/scheduled/status.py`, in `health()`, read the `ingest/` and `dream/` branches before the notes-waiting lines, and work out what's blocking ingests: an open dream branch, or at least `INGEST_STOP_BRANCHES` failed ingest branches (only when `SCHEDULED` is true). When the wait passes 24 hours and something is blocking, print an info line naming it ("…waiting on the dream review…, not a server problem") instead of the warning. Reuse the two branch lists for the later lines rather than reading them again. The template has the full change.
+2. Part 2 only (`SCHEDULED = False`): nothing changes.
+
 ## Verify
 
 - Part 1: a session's commit holds only the note (and any stub); the next startup prints its block; the next longform dream reports `BLOCK ·` changes and passes `evidence_check.py`.
