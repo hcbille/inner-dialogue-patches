@@ -171,6 +171,19 @@ def health():
     else:
         lines.append("Open dream branches on origin: none")
     lines.append(longform_line(dreams))
+
+    # A synced folder can restore an older copy over a file git already moved
+    # on from. Only meaningful on the client's machine; the server's clone is
+    # clean. Skipped if drift_check.py isn't installed.
+    try:
+        import drift_check
+        reverted = drift_check.drift()
+    except Exception:
+        reverted = []
+    if reverted:
+        lines.append(f"WARNING: {len(reverted)} tracked file(s) on disk look reverted to an older "
+                     f"commit (likely the folder sync): {', '.join(p for p, _ in reverted)}. Check with "
+                     "`python3 .therapy/scripts/drift_check.py`, then `git checkout -- <path>`")
     return lines
 
 

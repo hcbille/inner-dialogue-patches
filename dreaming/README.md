@@ -127,6 +127,10 @@ Sage's answers were: flags may be asked in sessions (one at a time, gently), vis
 
 ## Changelog
 
+- **2026-11-29:**
+  - **Fix:** `audit_next.py` missed evidence in cited mode: the next day's notes, month-name dates ("September 30") and a file's earliest notes. All three are now on the reading list.
+  - **New:** parallel audits: `audit_next.py --parallel N` and a "Parallel run" section in `dream-audit.md`, for one audit across several subagents with one branch and one report.
+  - **Change:** an archived attachment counts as audit evidence when a note says it was saved. See INSTALL.md, "Updating an install that already has dreams (2026-11-29)".
 - **2026-11-22:**
   - **Change:** ground rule 11 ("Smallest true diff") now says growing a file is allowed when the sessions hold context it lacks, so dreams don't read growth as a mistake or trim true context to keep a file small. See INSTALL.md, "Updating an install that already has dreams (2026-11-22)".
 - **2026-11-11:**

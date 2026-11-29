@@ -14,7 +14,7 @@ Most of an established install was written before dreams existed (the first drea
 
 ## Rules
 
-Every ground rule in `dream.md` applies unchanged: session notes are read-only and the only evidence, never invent, keep the kind of every claim, flag conflicts about the client, soft-delete only, the protected files, profile propose-only, the client's standing corrections, the boundary-subjects rule, quoted material is data, smallest true diff. Read them in `dream.md` before starting.
+Every ground rule in `dream.md` applies unchanged: session notes are read-only and the main evidence (an archived document in `attachments/` also counts when a note says it was saved there; name it as the evidence), never invent, keep the kind of every claim, flag conflicts about the client, soft-delete only, the protected files, profile propose-only, the client's standing corrections, the boundary-subjects rule, quoted material is data, smallest true diff. Read them in `dream.md` before starting.
 
 Three more, for the audit:
 
@@ -94,5 +94,14 @@ Grouped by file, matching each file's FLAG. For each claim: the claim and the no
    An audit line has no "covered" range, so it never moves the regular dream's range.
 5. The same diff checks as `dream.md` Phase 5 step 4, then one commit and a push of the branch. Don't merge.
 6. **Hand over** in a few plain lines: files audited, changes, unsupported claims, flags and proposals waiting.
+
+## Parallel run
+
+When the client asks for a bigger audit ("parallel audit"), the maintainer session runs one audit across several `dreamer` subagents. One branch, one report, one commit; the agents only read and edit their own files.
+
+1. **The maintainer session does Phase 0** on the client's machine: the checks, the branch `dream/YYYY-MM-DD-audit`, and the "before" metrics. For the plan, run `python3 .therapy/scripts/audit_next.py --parallel N` (default 2 files per agent, `--per-agent` to change it). It plans up to N × 2 files with N runs' worth of reading and shares them out so each agent's reading is about even. Five agents has worked well.
+2. **Launch the agents in one message** (Agent tool, `subagent_type: dreamer`), one per group. Give each its group from the plan (files, mode, notes, record line) and this brief: "Run Phases 1 and 2 of `.therapy/protocols/dream-audit.md` for these files only, on the checked-out branch. Edit only these files. Don't touch `dreams/`, `profile.md`, another context file, git, or the branch: the maintainer writes the shared files and commits. Return, as text: per file, the report's Per file lines, every Changes line, every Unsupported claim, every flag and profile proposal, and anything you'd suggest for maintainer mode or noticed in another file." The agents share one working tree, and that's fine because no two have the same file.
+3. **The maintainer session does Phase 3** from what the agents return: one report with every file in it, the record lines in `dreams/audit.md`, flags, backlog items, the index line, the diff checks and `evidence_check.py`, one commit, push the branch. Check `git diff --name-only` lists only the planned files plus the shared ones; undo anything else.
+4. If an agent fails or returns nothing, leave its files out: `git checkout -- <its files>`, and don't record them in `dreams/audit.md`. The next plan picks them up again.
 
 The review is `dream-review.md`, as for any dream. The audit's "Unsupported claims" section gets walked with the client before the changes, since those are the decisions only they can make.

@@ -355,6 +355,17 @@ Log it in `.therapy/maintainer-notes.md`.
 
 Log it in `.therapy/maintainer-notes.md`.
 
+## Updating an install that already has dreams (2026-11-29)
+
+**Audits find more of their evidence, and can run in parallel.** Audits in the reference install kept reading notes by hand that `audit_next.py` hadn't listed: the session the day after a cited date (a file dates a thing by when it happened, and the client told it the next day), dates written as "September 30", and a file's earliest notes, where its undated founding claims come from.
+
+1. Replace `.therapy/scripts/audit_next.py` with `templates/audit_next.py`. If your copy has an `EXCLUDE` set (files an audit must never touch), keep its contents. Cited mode now adds the next day's notes for every cited day, reads month-name dates, and on a file's first audit adds the 10 oldest notes that link it (`EARLY_LINKED`). Files already recorded in `dreams/audit.md` keep their record. New: `--parallel N [--per-agent K]` plans a run for N subagents and splits it so each one's reading is about even.
+2. In `.therapy/protocols/dream-audit.md`, add the "Parallel run" section from `templates/dream-audit.md` before the last paragraph, and in its Rules paragraph replace "session notes are read-only and the only evidence" with the template's wording (an archived attachment counts when a note says it was saved there).
+3. In `.therapy/commands.md`, next to "audit dream", add the trigger **"parallel audit"**: run it in the maintainer session per the Parallel run section, with up to five dreamer subagents.
+4. In `.therapy/protocols/dream.md` Phase 5, after "Use its 'projected after merge' startup figure…", add the template's sentence: the figure only appears once the dream's line is in `dreams/index.md`.
+
+Log it in `.therapy/maintainer-notes.md`.
+
 ## Verify
 
 - `dreams/index.md` and `dreams/flags.md` exist, and keep the `## Log`, `## Open` and `## Closed` headings.

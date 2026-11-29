@@ -26,7 +26,7 @@ On top of those, an ingest has its own limits:
 2. **Allowed operations:** BLOCK, EVENT, SUPERSEDE (world facts only), REFRESH-SUMMARY and FLAG, as defined in `dream.md`'s op table, plus filling in stubs and adding new facts from the notes to the Current Status of files a note touched. A SUPERSEDE rewrites the sentence in place and keeps one sentence of history ("was planned for the 12th; moved to the 19th").
 3. **Not allowed:** MERGE, ARCHIVE, PROMOTE, LINK, PROPOSE, backlog items, library passes, and folding or condensing older material. Leave all of that to the longform dream, and list anything you noticed under Flags only if it would hurt the next session.
 4. **Don't touch**, beyond rule 6's list: `profile.md` (a block's Profile items wait for the longform), the files listed in the gate's `PROTECTED` set (each boundary subject's file and any working document the client asked dreams to leave alone), and everything in `dreams/` except `dreams/flags.md` and `dreams/ingests/`.
-5. **Never add a boundary subject's name** (rule 9; the gate's `NEVER_ADD` list) anywhere. Don't edit a line that already has one in it either: the gate counts a rewritten line as an added one. If a note's change would need that, FLAG it without the name ("a change in a file this ingest may not edit").
+5. **Never add a boundary subject's name** (rule 9; the gate's `NEVER_ADD` list) anywhere. Don't edit a line that already has one in it either: the gate counts a rewritten line as an added one. If a note's change would need that, leave it for the longform.
 6. **Summaries.** REFRESH-SUMMARY only on files you changed. Every line under "How to hold it" stays word for word. You may add a line there; you never reword, move or remove one.
 7. **Size.** No file may lose more than 3 lines net. Nothing is deleted or renamed, and no file is removed, except renaming a `pending-` event file to its dated name (Phase 2, Events).
 
@@ -66,7 +66,7 @@ This is the one list of block steps; the longform dream uses it too, for any not
   - A new event with no file: create it (EVENT) per `GUIDE.md`, with its index line.
   - A date confirmed for a `pending-` file: rename it with `git mv context/events/pending-slug.md context/events/YYYY-MM-DD-slug.md`, add the date, time and `Status: Upcoming`, and point its index line at the new name. This is the one rename the gate allows.
   - An event that happened: write the after-notes into its file from the note, and set `Status: Past`. Leave its index line. *Longform:* takes a past, fully processed event off the index and gives it a topic link (`file-conventions.md` section 4).
-- **Threads** (if the install has a thread registry; `file-conventions.md` section 6): bump *Last surfaced* and the Sessions trail for each one listed (first session plus the latest three). Apply shelved in place. For closed, set the status and move the entry whole to `## Archived` with a one-line outcome; don't shorten it. Add new threads with the registry schema.
+- **Threads** (if the install has a thread registry; `file-conventions.md` section 6): bump *Last surfaced* and the Sessions trail for each one listed (first session plus the latest three). Apply shelved in place. For closed, set the status and move the entry whole to `## Archived` with a one-line outcome; don't shorten it. Add new threads with the registry schema: the block's New items, and also a thread the note's own Threads to Revisit section names as one to come back to, when the registry has no entry for it (say which in the report).
 - **Active dates:** set `Active (note date)` on the index line of each Active file in Files touched. Drop the tag from Active entries no note touched within 7 days.
 - **New stubs:** fill each stub into a real file from the notes. *Longform:* if a stub turns out to be thin, folds it into `mentions.md` and removes it (MERGE).
 - **Flag answers:** record each one in `dreams/flags.md` as `.therapy/protocols/dream-flags.md` says (answered with their words, asked, or dropped, with the note's date and file). Don't apply an answer. *Longform:* applies answered flags and closes them (`dream.md` Phase 0).
@@ -82,7 +82,7 @@ For each context file a note in range touched:
 - Don't restructure, fold or condense anything. The longform does that.
 - If you changed the file and it has a summary block, REFRESH-SUMMARY within limit 6.
 
-Anything you can't support from the notes, or that a limit forbids: FLAG it, or leave it for the longform.
+Anything you can't support from the notes: FLAG it. Anything a limit forbids, such as a block's handling rule for a file limit 4 protects or a line limit 5 keeps you off: leave it for the longform and list it under the report's `## Left for the longform`, without the boundary name ("a change in a file this ingest may not edit", and the note). It isn't a question for the client, so it isn't a flag, unless the note's wording is unclear.
 
 ## Phase 4: Report and index line
 
@@ -101,6 +101,9 @@ Anything you can't support from the notes, or that a limit forbids: FLAG it, or 
 
 ## Changes
 One line per change: OP · file · what changed · evidence (session).
+
+## Left for the longform
+One line per item a limit kept you from doing: what, and the note. Or "None".
 
 ## Flags
 Each one: the question, phrased kindly, and the sessions behind it. Or "None".

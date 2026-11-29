@@ -201,11 +201,14 @@ Test:
    >
    > Fix what's wrong or missing, and list each fix under the report's `## Ingest fixes`. A clean ingest gets one line there saying so.
    >
+   > A detail the notes don't state isn't wrong by that alone. An ingest may have taken it from a block or flag answer you missed, or the client may simply know it: who did something, a name, a small fact about their own life. Look for its source first. If nothing contradicts it and it's the kind of thing the client would know, keep it and FLAG it ("is this right?") instead of removing it; remove it only when a note contradicts it or it breaks an ingest limit.
+   >
    > **Then process the blocks.** For each un-ingested note in range, oldest first, follow `.therapy/protocols/dream-ingest.md`, Phase 2 (Process the blocks), with the longform additions marked there, and without the ingest's limits: your own ground rules apply. For the ingested notes, do the parts an ingest leaves to you:
    > - **Profile:** apply each block's confirmations and revisions (rule 7).
    > - **Flag answers:** apply the answers the ingests recorded (Phase 0).
    > - **Events:** take past, fully processed events off the index, with a topic link if the install has them.
    > - **New stubs:** fold a stub that turned out thin into `mentions.md` and remove it (MERGE).
+   > - **Left for the longform:** do each item under an ingest report's `## Left for the longform`.
    > - **Handling-rule changes:** where an ingest added a new rule beside the line it changes, fold the two into one, in the file and its summary.
 
 9. **The report template:** add `## Ingest fixes` (one line per fix, or one line per clean ingest) before `## Changes`.
@@ -396,6 +399,25 @@ Nothing to update. This patch is new as of 2026-11-18, and the `dreaming` patch 
 ## Updating an install that already has scheduled dreams (2026-11-29)
 
 **Part 4 is new: longform dreams can land without review.** It's optional, and nothing changes until the client asks for it (decision 3). If they do, follow part 4 in full. The templates' `gate.py` and `run.sh` are safe to take either way: `--kind longform` only runs when asked, and the runner keeps pushing every longform for review unless `DREAMER_LONGFORM_LANDS=1` is set.
+
+**Also 2026-11-29: ingest and session-end refinements, and a sync-revert check.** From the reference install's backlog.
+1. `.therapy/protocols/dream-ingest.md` (from the template):
+   - Phase 2, Threads: an ingest may also add a thread the note's own Threads to Revisit section names, when the registry has none.
+   - Limits 4–5 and the "Anything you can't support" line: what a limit forbids (a handling rule for a protected file, a line with a boundary name) goes under a new report section `## Left for the longform`, not into a flag. It isn't a question for the client, and as a flag it read like one.
+   - Add `## Left for the longform` to the report template, before `## Flags`.
+2. `.therapy/protocols/dream.md`, the ingest check (step 8 of part 1.4 above):
+   - after "A clean ingest gets one line there saying so", add the paragraph on details the notes don't state: keep and FLAG what the client could simply know, and remove only on a contradiction or a broken limit. In the reference install a longform removed a true detail only because the note hadn't spelled it out;
+   - in "Then process the blocks", add the "Left for the longform" item before "Handling-rule changes".
+3. `.therapy/protocols/session-end.md` (from the template): any thread the assistant names, even in passing, goes on the block's Threads line; work the client marks "not a session" still gets a stub note with a block, so audits have something to check it against.
+4. **If the install lives in a synced folder** (iCloud Drive, Dropbox, OneDrive): copy `templates/drift_check.py` to `.therapy/scripts/drift_check.py` and take the template `status.py`'s last block (a WARNING line for tracked files whose content matches an older commit's version). If the install has a SessionEnd autosave that runs `git add -A`, add after it:
+   ```bash
+   if [ -f .therapy/scripts/drift_check.py ]; then
+     python3 .therapy/scripts/drift_check.py --paths 2>/dev/null | while IFS= read -r p; do
+       [ -n "$p" ] && git reset -q -- "$p"
+     done
+   fi
+   ```
+   so a sync revert is never committed. In maintainer mode's status step, raise the WARNING first and offer `git checkout -- <path>` after checking each diff.
 
 ## Verify
 

@@ -43,6 +43,7 @@ scheduled-dreams/
     scheduled/run.sh                → .therapy/scripts/scheduled/                (part 3)
     scheduled/pre-push, dreamer.service, dreamer.timer, install.sh               (part 3)
     session-pull.sh                 → .claude/session-pull.sh                    (part 3)
+    drift_check.py                  → .therapy/scripts/drift_check.py            (optional, synced folders)
 ```
 
 ## Design notes worth knowing
@@ -65,4 +66,4 @@ scheduled-dreams/
 - **2026-11-18:** first release (parts 1–3).
 - **2026-11-26:** `status.py` gets a `Longform:` line that flags a stalled scheduled longform; with a server, maintainer mode no longer offers a longform that's merely due.
 - **2026-11-28:** the 24-hour warning names a pending dream review or stopped ingests as the cause instead of saying the server is likely down.
-- **2026-11-29:** part 4, optional: `gate.py --kind longform` and a `DREAMER_LONGFORM_LANDS` switch in `run.sh` let a longform dream land without review when its gate passes; profile proposals become flags.
+- **2026-11-29:** part 4, optional: `gate.py --kind longform` and a `DREAMER_LONGFORM_LANDS` switch in `run.sh` let a longform dream land without review when its gate passes; profile proposals become flags. Also: an ingest's limit-blocked items go to `## Left for the longform` instead of flags; ingests may add a thread from Threads to Revisit; session end lists every thread named and stubs "not a session" work; the longform keeps and flags details the client could simply know instead of removing them; optional `drift_check.py` for installs in a synced folder.

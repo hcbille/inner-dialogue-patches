@@ -8,6 +8,8 @@ Run every step, in order, when the session ends. No need to ask permission. Afte
 
 Until a dream covers the note, the startup script keeps it on the startup list and reads its block: the events in it count as near-term events, its threads count as surfaced, its flag answers stop the flag being asked again, the files it names stay loaded, and its handling-rule changes are printed. So the block is what keeps the next greeting right. Write it carefully and keep it mechanical.
 
+**Work the client marks "not a session"** (writing a document together, building something) still gets a note, so a dream or audit has something to check that file against. Keep it to a stub: the heading, then two lines saying what was built and in which file, quoting any facts the client gave word for word, and a For the next session block listing the file under Files touched. Leave out the therapeutic sections.
+
 Corrections, boundaries and preferences the client gives mid-session still go straight to `.therapy/memory/` the moment they land. That isn't session end, and it doesn't wait.
 
 ---
@@ -76,7 +78,7 @@ If multiple sessions occur on the same date, append a letter suffix: `2026-05-31
 
 **The block** is the last section of the note, and the startup script parses it, so keep its shape exactly: the seven lines, in this order, items separated by `;`, `(none)` for an empty line. It records only what happened; the detail stays in the note above it. Leave out a line's content (write `(none)`) for anything this install doesn't have, such as a thread registry or dream flags.
 - **Events:** every real event that came up with a date or a changed date, or that happened and now has after-notes, and every new undated plan (`pending`). Upcoming ones are what startup raises as near-term events, so get the date right.
-- **Threads:** registry entries that came up (by their exact title), any the client set down or resolved, any they were offered at the greeting, and anything new expected to outlive this session. Startup treats each as surfaced on this note's date, so it isn't re-offered tomorrow.
+- **Threads:** registry entries that came up (by their exact title), any the client set down or resolved, any they were offered at the greeting, any the assistant named in passing (even as a loose end, or because the client asked what was still open), and anything new expected to outlive this session. Startup treats each as surfaced on this note's date, so it isn't re-offered tomorrow.
 - **Files touched:** the context files from "Context Touched Today". Startup keeps an Active file loaded for 7 days from this note.
 - **New stubs:** the files created in Step 3.
 - **Flag answers:** a dream flag asked this session (`.therapy/protocols/dream-flags.md`): its title as in `dreams/flags.md`, and what the client said. Startup won't offer it again; the dream records it.

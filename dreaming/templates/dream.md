@@ -209,7 +209,7 @@ The covered sessions are full session names, suffix included (`2026-11-04b`), be
 **4. Check your own diff before committing:**
 - `git diff --name-only` must list nothing under `sessions/` or `.therapy/memory/`, and none of the files in rule 6. If it does, undo those changes with `git checkout -- <path>`.
 - `git diff --stat`: if an edited file grew, the only acceptable reasons are a PROMOTE or a new fact session end missed, named in the report. Otherwise, tighten it.
-- Run `dream_metrics.py` again for the "after" column. Use its "projected after merge" startup figure as the "after" startup bytes: the plain figure still counts the in-range session notes, which only leave the startup list once the review marks the dream merged.
+- Run `dream_metrics.py` again for the "after" column. Use its "projected after merge" startup figure as the "after" startup bytes: the plain figure still counts the in-range session notes, which only leave the startup list once the review marks the dream merged. The projected figure only appears once your line is in `dreams/index.md`, so run this after writing it; the Phase 0 "before" file never has it.
 
 **5. Commit once and push the branch.** Don't merge it.
 ```bash
