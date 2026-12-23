@@ -1,0 +1,6 @@
+{
+  "therapy-start":   { "SessionStart":  [ { "command": "python3 hooks/run_hook.py start .agents/hooks/start.sh", "timeout": 60 } ] },
+  "therapy-safety":  { "PreInvocation": [ { "command": "python3 hooks/run_hook.py prompt date .therapy/hooks/safety-net.js", "timeout": 15 } ] },
+  "therapy-context": { "PreInvocation": [ { "command": "python3 hooks/run_hook.py prompt .therapy/hooks/context-loader.py", "timeout": 15 } ] },
+  "therapy-save":    { "Stop":          [ { "command": "bash hooks/stop_autosave.sh", "timeout": 60 } ] }
+}

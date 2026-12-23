@@ -5,7 +5,7 @@ notes to read for each (.therapy/protocols/dream-audit.md).
 Install: copy to .therapy/scripts/audit_next.py. It imports the install's own
 .therapy/scripts/startup.py and needs the dreaming patch's part 3 in it
 (session_files() and last_dream() from startup-dream-additions.py), plus
-context_entries() and parse_date() from the opus-5-5-rebaseline script.
+context_entries() and parse_date() from the base startup.py script.
 
 Run from the install's root:
     python3 .therapy/scripts/audit_next.py            # the next run's plan

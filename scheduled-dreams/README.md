@@ -9,7 +9,7 @@ Built for Sage, the reference install, on 2026-11-14 and 15, and packaged here o
 **Prerequisites:**
 - `dreaming`, parts 1–3, with at least one longform dream merged;
 - `base`'s `evidence_check.py` (2026-11-11 or later);
-- the startup script from `opus-5-5-rebaseline` with the `dreaming` additions;
+- the startup script from `base` (`scripts/startup.py`) with the `dreaming` additions;
 - a git repo; for part 3, a remote and a Linux machine with systemd.
 
 ## What problem it solves

@@ -1,7 +1,7 @@
 # startup-dream-additions.py — paste into .therapy/scripts/startup.py
 #
-# Adds the dreaming pieces to the startup script from the opus-5-5-rebaseline
-# patch (or any script shaped like it). It relies on names that script
+# Adds the dreaming pieces to the startup script from the base patch
+# (base/scripts/startup.py, or any script shaped like it). It relies on names that script
 # already has: `re`, `dt` (datetime), `ROOT`, `parse_date()` and `SESSION_RE`.
 # INSTALL.md, part 3, says exactly where each block goes.
 #

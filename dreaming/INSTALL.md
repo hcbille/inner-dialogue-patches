@@ -17,7 +17,7 @@ The reference setup calls the assistant **Sage**. The templates say "the assista
   - `CLAUDE.md`: always-loaded instructions
   - `.therapy/commands.md`: maintainer mode and the commands
   - `.therapy/protocols/session-end.md`
-  - `.therapy/scripts/startup.py`: from the `opus-5-5-rebaseline` patch
+  - `.therapy/scripts/startup.py`: from the `base` patch (`scripts/startup.py`)
   - `.therapy/memory/`: the client's standing corrections
   - `profile.md`, with its never-do list
   - `context/index.md`, `context/GUIDE.md`, and, if installed, `context/threads.md` (`thread-registry` patch), `context/mentions.md` (`base` patch) and `context/topic-links.md` (`context-loader` patch)
@@ -30,7 +30,7 @@ The reference setup calls the assistant **Sage**. The templates say "the assista
 - **The install is a git repo with a remote, working on `main`.** Dreams are git branches; review and undo are git operations. Check with `git remote -v` and `git branch --show-current`. If there's no remote, dreams still work locally; drop the `git push` lines.
 - **Maintainer mode exists** (`base` patch, `commands-additions.md`). Dreams only run from there.
 - **Session notes have a "Context Touched Today" list** (`base` patch, `session-end.md`). The dream uses it to know which files to look at.
-- **For part 3 only:** the `.therapy/scripts/startup.py` script from `opus-5-5-rebaseline`.
+- **For part 3 only:** the `.therapy/scripts/startup.py` script from `base` (`scripts/startup.py`).
 - **Auto-merge workflows.** Check `.github/workflows/` for anything that auto-merges branches by name (the reference auto-merges `claude/**`). Dream branches are named `dream/YYYY-MM-DD`. Confirm that no workflow matches that pattern. If one does, pick a different prefix everywhere in the templates.
 
 ---
@@ -158,7 +158,7 @@ Find each concept below in this install's session-end protocol and change it.
 
 Open `templates/startup-dream-additions.py`. It has three blocks:
 
-- **Block A (constants):** paste next to the script's other constants. Check that the script already imports `re` and defines `ROOT`, `parse_date()` and `SESSION_RE`. The `opus-5-5-rebaseline` script does.
+- **Block A (constants):** paste next to the script's other constants. Check that the script already imports `re` and defines `ROOT`, `parse_date()` and `SESSION_RE`. The `base` startup script does.
 - **Block B (functions):** **replace** the existing `recent_sessions()` with the whole block. The new `recent_sessions()` behaves the same as before, plus the undreamed sessions.
 - **Block C:** in `main()`, after the last status line (expired Active entries) and before the reading list. Remove the leading `#` and one space from each line, keeping the 4-space indentation. Leave out the four "Dream flags" lines if decision 1 was no.
 
@@ -324,7 +324,7 @@ Log both in `.therapy/maintainer-notes.md`.
 3. In the session-end thread reconcile step ("Bump what was touched"): when appending today's session to **Sessions**, keep the first session and the latest three.
 4. Nothing is trimmed until the next threads pass comes round in the rotation. Review its `LIBRARY · ARCHIVE` lines like any other change: check that no do-not-raise rule or boundary was lost.
 
-**Printed registry sections count toward the startup size.** If you apply the same-day `opus-5-5-rebaseline` update (startup prints only the registry's open therapeutic and shelved sections), add the BLOCK C line `startup_bytes += len(threads.encode()) if threads else 0` from `templates/startup-dream-additions.py`. Without it, the dream threshold stops seeing those sections. The startup size drops by the part no longer read, so re-check `DREAM_DUE_BYTES`.
+**Printed registry sections count toward the startup size.** If your `startup.py` prints only the registry's open therapeutic and shelved sections (`base/scripts/startup.py`), add the BLOCK C line `startup_bytes += len(threads.encode()) if threads else 0` from `templates/startup-dream-additions.py`. Without it, the dream threshold stops seeing those sections. The startup size drops by the part no longer read, so re-check `DREAM_DUE_BYTES`.
 
 **A metrics script** (needs part 3). Copy `templates/dream_metrics.py` to `.therapy/scripts/` and adapt `SIZED_FILES`. In `.therapy/protocols/dream.md`, copy from `templates/dream.md`: Phase 0 step 6 (record the "before" metrics with the script), the "From `dream_metrics.py`" line under the report's Metrics heading, and the last bullet of Phase 5 step 4 (run it again, and use "projected after merge" as the "after" startup figure). Test: it exits 0 and prints a "Startup list bytes" line.
 

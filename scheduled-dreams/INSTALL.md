@@ -23,7 +23,7 @@ The templates say "the assistant" and "the client" (they/them). Replace "the cli
 
 - **The `dreaming` patch, parts 1–3**, with at least one longform dream merged (`dreams/index.md` has a line with outcome `merged`). Before the first merged dream, the startup script has no starting point for "notes no dream has covered", so it would keep none of them on the list. Part 3 of `dreaming` ("session end captures") is what part 1 here replaces.
 - **The `base` patch's `evidence_check.py`** (`.therapy/scripts/evidence_check.py`, 2026-11-11 or later, with `--commit`). Since dreams now write every quote, the dream and the gate both run it.
-- **The startup script** from `opus-5-5-rebaseline` with the `dreaming` additions (`startup-dream-additions.py`), or one shaped like it.
+- **The startup script** from `base` (`scripts/startup.py`) with the `dreaming` additions (`startup-dream-additions.py`), or one shaped like it.
 - **A git repo working on `main`.** For part 3, also a remote both machines can reach (GitHub or similar).
 - **Optional patches** this one touches if they're installed: `thread-registry`, `no-topic-greeting-offer`, `near-term-event-surfacing`, `context-loader`, and the stock profile review (`.therapy/profile-protocol.md`). Each step says what to skip when one is missing.
 

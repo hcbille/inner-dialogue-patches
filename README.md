@@ -1,6 +1,6 @@
 # Inner Dialogue Patches
 
-Add-ons for [Inner Dialogue](https://github.com/ataglianetti/inner-dialogue), the private, file-based AI therapist that runs in Claude Code.
+Add-ons for [Inner Dialogue](https://github.com/ataglianetti/inner-dialogue), the private, file-based AI therapist that runs in Claude Code (and, with the `antigravity` patch, in Google Antigravity).
 
 Each patch fixes a problem that came up in real use of a long-running install called **Sage**, the reference install. Sage's own files are private, so nothing here comes from its sessions. These are the generic mechanisms, written so any install can adopt them.
 
@@ -24,8 +24,7 @@ Or work through `INSTALL.md` by hand.
 
 | Patch | What it does | Needs |
 |---|---|---|
-| [`base`](base/) | Maintainer mode, a richer session-end protocol, arc reviews (a zoom-out every ~2 weeks), a context-library guide, `mentions.md`. | — |
-| [`opus-5-5-rebaseline`](opus-5-5-rebaseline/) | **Crisis resources for the client's own country** (the stock list is US-only), a startup script that builds the reading list, and a re-tune for Claude Opus 5.5. | — |
+| [`base`](base/) | Maintainer mode, a richer session-end protocol, arc reviews (a zoom-out every ~2 weeks), a context-library guide, `mentions.md`, `startup.py`, and crisis-resource localization for clients outside the US. | — |
 | [`narration-hardening`](narration-hardening/) | A top-level rule against narrating process or describing the client in the third person in messages meant for them. | — |
 | [`visible-edits`](visible-edits/) | All changes to the install's files go through the Edit tool (Write for new files), never shell scripts, so the client can see each one. | — |
 | [`momentum-protection`](momentum-protection/) | Offer a stop-or-continue check only when the person shows a real sign of wanting to stop, not whenever the subject gets heavy. | — |
@@ -33,22 +32,23 @@ Or work through `INSTALL.md` by hand.
 | [`no-topic-greeting-offer`](no-topic-greeting-offer/) | When the client opens with a plain hello, offer up to two open threads as optional starting points. | `thread-registry` |
 | [`near-term-event-surfacing`](near-term-event-surfacing/) | Raise events dated today or in the next two days, with a session-end fallback if they never came up. | some event tracking |
 | [`context-loader`](context-loader/) | A hook that tells the assistant which context files to read, based on what the client just said. | — |
-| [`dreaming`](dreaming/) | Offline memory consolidation between sessions, reviewed before it lands and undoable in one commit. Includes audit dreams (one at a time or across parallel subagents) and a research synthesis. | `base`, a git repo; `opus-5-5-rebaseline` for part 3 |
-| [`scheduled-dreams`](scheduled-dreams/) | Optional, after `dreaming`: session end writes only the note, small "ingest" dreams keep files current behind a gate, (part 3) a Linux server runs them by itself, and (part 4) longform dreams can land behind a gate too. | `dreaming` parts 1–3, `base`, `opus-5-5-rebaseline`; a Linux server for part 3 |
+| [`dreaming`](dreaming/) | Offline memory consolidation between sessions, reviewed before it lands and undoable in one commit. Includes audit dreams (one at a time or across parallel subagents) and a research synthesis. | `base`, a git repo |
+| [`scheduled-dreams`](scheduled-dreams/) | Optional, after `dreaming`: session end writes only the note, small "ingest" dreams keep files current behind a gate, (part 3) a Linux server runs them by itself, and (part 4) longform dreams can land behind a gate too. | `dreaming` parts 1–3, `base`; a Linux server for part 3 |
+| [`antigravity`](antigravity/) | Move an existing Claude Code Inner Dialogue environment over to Google Antigravity (`agy` CLI) via `AGENTS.md`, compact startup, and wrapper hooks around existing hook scripts, while keeping Claude Code working as a rollback path. Includes optional scheduled-dream engine notes. | `base` (`scripts/startup.py`) |
 
-If you're outside the US, start with part 1 of `opus-5-5-rebaseline`.
+If you're outside the US, start with [`base/crisis-localization.md`](base/crisis-localization.md).
 
 **Dreams without a server.** `dreaming` is self-contained: everything runs on the client's own machine, dreams are started by hand in maintainer mode, and no server is needed. As of 2026-11-18, the note-only session end and the scheduled dreams on a server live in the separate, optional `scheduled-dreams` patch, so `dreaming` stays this way. Install `scheduled-dreams` only if you want it; its parts 1–2 also run without a server.
 
 ## Suggested order
 
-1. `base`
-2. `opus-5-5-rebaseline` (part 1 at least)
-3. `narration-hardening`, `momentum-protection`, `visible-edits`
-4. `thread-registry`, then `no-topic-greeting-offer`
-5. `near-term-event-surfacing`, `context-loader`
-6. `dreaming`, in its five parts, after a few weeks of sessions
-7. `scheduled-dreams`, only if you want it, once dreams are routine
+1. `base` (including `crisis-localization.md` if outside the US)
+2. `narration-hardening`, `momentum-protection`, `visible-edits`
+3. `thread-registry`, then `no-topic-greeting-offer`
+4. `near-term-event-surfacing`, `context-loader`
+5. `dreaming`, in its five parts, after a few weeks of sessions
+6. `scheduled-dreams`, only if you want it, once dreams are routine
+7. `antigravity`, optional, whenever you want to move an existing Claude Code environment over to Antigravity (while keeping Claude Code working)
 
 ## Privacy
 

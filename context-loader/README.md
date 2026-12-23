@@ -4,7 +4,7 @@ A hook that tells the assistant which context files to read, based on what the c
 
 Built for Sage, the reference install, on 2026-09-30, and packaged so any Inner Dialogue install can have it.
 
-**No prerequisite patch required.** Works best with `opus-5-5-rebaseline` installed (its `startup.py` loads Core and Active files at session start, which this hook deliberately skips), but it doesn't depend on it.
+**No prerequisite patch required.** Works best with `base`'s `startup.py` installed (it loads Core and Active files at session start, which this hook deliberately skips), but it doesn't depend on it.
 
 ## What problem it solves
 

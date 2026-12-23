@@ -34,7 +34,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"context/mentions.md"}
-QUOTE_RE = re.compile(r'"([^"\n]{3,}?)"|“([^”\n]{3,}?)”')
+# Any length, so a short quoted word ("OK", "no") is consumed as its own pair
+# instead of pairing its closing mark with the next quote's opening one.
+# Quotes under MIN_WORDS are skipped below.
+QUOTE_RE = re.compile(r'"([^"\n]*?)"|“([^”\n]*?)”')
 PIECE_RE = re.compile(r"\.\.\.|…")
 MIN_WORDS = 3
 
@@ -82,6 +85,26 @@ def git(*args):
     return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True)
 
 
+def quotes_in(line):
+    for m in QUOTE_RE.finditer(line):
+        yield m.group(1) if m.group(1) is not None else m.group(2)
+
+
+def removed_quotes(commit):
+    """{path: set of normalized quotes on the lines this change removed}. A
+    quote on an added line that was also on a removed line of the same file was
+    already there: the edit was elsewhere on the line."""
+    args = ["show", "--format=", "-U0", commit] if commit else ["diff", "HEAD", "-U0"]
+    out = git(*args, "--", "profile.md", "context").stdout
+    found, path = {}, None
+    for line in out.splitlines():
+        if line.startswith("--- "):
+            path = line[6:] if line.startswith("--- a/") else None
+        elif line.startswith("-") and not line.startswith("--- ") and path:
+            found.setdefault(path, set()).update(norm(q) for q in quotes_in(line[1:]))
+    return found
+
+
 def added_lines(commit):
     args = ["show", "--format=", "-U0", commit] if commit else ["diff", "HEAD", "-U0"]
     out = git(*args, "--", "profile.md", "context").stdout
@@ -89,7 +112,7 @@ def added_lines(commit):
     for line in out.splitlines():
         if line.startswith("+++ "):
             path = line[6:] if line.startswith("+++ b/") else None
-        elif line.startswith("+") and path and path not in SKIP:
+        elif line.startswith("+") and not line.startswith("+++ ") and path and path not in SKIP:
             yield path, line[1:]
     if not commit:  # new files git diff doesn't show until they're added
         new = git("ls-files", "--others", "--exclude-standard", "--", "profile.md", "context").stdout
@@ -107,18 +130,24 @@ def main():
         print("Evidence check: not a git repo, so nothing to compare. Check your diff by hand.")
         return 0
     ev = evidence()
-    missing, checked = [], 0
+    before = removed_quotes(args.commit)
+    missing, old, checked = [], [], 0
     for path, line in added_lines(args.commit):
-        for m in QUOTE_RE.finditer(line):
-            quote = m.group(1) or m.group(2)
+        for quote in quotes_in(line):
             pieces = [p for p in PIECE_RE.split(quote) if len(norm(p).split()) >= MIN_WORDS]
             if not pieces:
                 continue
             checked += 1
             if not all(norm(p) in ev for p in pieces):
-                missing.append((path, quote))
+                (old if norm(quote) in before.get(path, ()) else missing).append((path, quote))
+    if old:
+        # Reported, but they don't fail the check: this change didn't add them.
+        print(f"Already there before this change, and not in any session note ({len(old)}):")
+        for path, quote in old:
+            print(f'  · {path}: "{quote}"')
     if not missing:
-        print(f"Evidence check: {checked} quotes added, all found in the evidence.")
+        print(f"Evidence check: {checked} quotes added, all found in the evidence"
+              + (" (apart from the pre-existing ones above)." if old else "."))
         return 0
     print(f"Evidence check: {len(missing)} of {checked} added quotes aren't in any session note.")
     print("For each: copy the exact words into today's note, take the quotation marks off and")

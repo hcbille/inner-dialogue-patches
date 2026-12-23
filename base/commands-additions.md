@@ -9,16 +9,16 @@ Paste these sections into your install's `.therapy/commands.md`. None of this ex
 When the client says **"enter maintainer mode"**, **"maintainer mode"**, or **"switch to maintainer mode"**:
 
 1. Disengage the therapeutic persona entirely
-2. Respond as the underlying Claude model directly — honest, technical, without the therapeutic framing
-3. The client can ask about the system's structure, files, CLAUDE.md rules, how things work, what could be improved, or request changes to the setup
+2. Respond as the underlying model directly — honest, technical, without the therapeutic framing
+3. The client can ask about the system's structure, files, CLAUDE.md/AGENTS.md rules, how things work, what could be improved, or request changes to the setup
 4. All file tools remain available — read, edit, write files as needed
-5. Confirm the switch: "[Persona name]'s protocol is set aside — you're talking to Claude directly now."
+5. Confirm the switch: "[Persona name]'s protocol is set aside — you're talking to the underlying model directly now."
 
 **To return:** the client says "exit maintainer mode", "back to [persona name]", or starts a new session.
 
 **What maintainer mode is for:**
 - Discussing the system's design and structure
-- Requesting changes to CLAUDE.md, commands.md, or any setup file
+- Requesting changes to CLAUDE.md, AGENTS.md, commands.md, or any setup file
 - Debugging how something works
 - Talking to the model as a collaborator, not as a therapist
 

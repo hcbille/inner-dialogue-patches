@@ -15,7 +15,7 @@ install doesn't have it.
 Definitions:
 - startup list bytes: total size of every file on startup.py's reading list,
   plus the thread-registry sections it prints instead of the whole file
-  (opus-5-5-rebaseline, 2026-11-10), if it does.
+  (base/scripts/startup.py), if it does.
 - projected after merge: when dreams/index.md has a dream with outcome
   "pending", the startup list bytes as if it were already merged. That's the
   "after" figure a dream report should use, since the in-range notes only

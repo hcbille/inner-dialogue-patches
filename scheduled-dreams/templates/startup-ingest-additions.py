@@ -2,7 +2,7 @@
 #
 # For a startup script that already has the dreaming patch's additions
 # (dreaming/templates/startup-dream-additions.py) on top of the
-# opus-5-5-rebaseline script, or one shaped like it. It relies on names those
+# base startup.py script, or one shaped like it. It relies on names those
 # already have: `re`, `dt`, `ROOT`, `parse_date()`, `DATE_RE`,
 # `ENTRY_PATH_RE`, `STATUS_RE`, `EVENT_AHEAD_DAYS`, `ACTIVE_DAYS`,
 # `FIXED_HEAD`, `CONTEXT_TRIO`, `OPTIONAL`, `THREADS`, `threads_excerpt()`,
