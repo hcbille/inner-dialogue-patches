@@ -1,8 +1,8 @@
-# Inner Dialogue Patch — Antigravity (Move from Claude Code)
+# Inner Dialogue Patch — Antigravity (Agent-Agnostic Dual Setup)
 
-Move an existing Claude Code Inner Dialogue environment over to Google Antigravity (`agy` CLI) while keeping Claude Code working from the same instructions and hook scripts, so the client can switch back at any time.
+Make an existing Claude Code Inner Dialogue environment **agent-agnostic** so sessions run in Google Antigravity (`agy` CLI) **or** Claude Code from the same instructions and hook scripts — and switch back (or fully revert) to Claude Code at any time.
 
-Built and verified on Antigravity CLI 1.5.31 on 2026-12-23. **It contains no personal content**: everything is genericized to "the client" and "the assistant".
+Built and verified on Antigravity CLI 1.5.31 (sessions) and 1.6.3 (Linux dreamer sandbox) on 2026-12-23. **It contains no personal content**: everything is genericized to "the client" and "the assistant".
 
 **Prerequisites:**
 - an existing Claude Code Inner Dialogue install;
@@ -54,6 +54,7 @@ An Inner Dialogue install built for Claude Code silently fails in several ways i
 antigravity/
   README.md                         ← you are here
   INSTALL.md                        ← the integration guide — hand THIS to your assistant in maintainer mode
+  REVERT.md                         ← how to switch back or cleanly revert to Claude Code only
   templates/
     hooks.json                      → .agents/hooks.json                      (part 1)
     hooks/
@@ -71,8 +72,8 @@ antigravity/
 
 ## Design notes worth knowing
 
-- **One instruction source for both tools.** `git mv CLAUDE.md AGENTS.md` and a one-line `CLAUDE.md` containing `@AGENTS.md` lets Claude Code and Antigravity share a single file without drift.
-- **Wrappers, not forks.** `.agents/hooks/` wraps `.therapy/hooks/` and `.claude/` without modifying them, so Claude Code continues working unchanged.
+- **Agent-agnostic instruction layer.** `git mv CLAUDE.md AGENTS.md` with a one-line `CLAUDE.md` containing `@AGENTS.md` lets Claude Code, Antigravity, and any other `AGENTS.md`-compatible harness share a single instruction source without drift. Maintainer mode says "the underlying model" instead of naming a specific vendor.
+- **Wrappers, not forks.** `.agents/hooks/` wraps `.therapy/hooks/` and `.claude/` without modifying them, so Claude Code continues working unchanged. You can switch between Claude Code and Antigravity session by session, or follow [`REVERT.md`](REVERT.md) to strip the Antigravity files cleanly without losing any sessions or dreams.
 - **Compact startup without touching default mode.** `startup.py --compact` splits the threads excerpt and summaries into `< 40,000`-byte cache files under `.therapy/.cache/startup/` (already gitignored) and keeps stdout under 9,000 bytes. Without `--compact`, stdout is byte-for-byte unchanged for Claude Code.
 - **Global `~/.gemini/` rules load too.** Any engineering or work rules in `~/.gemini/GEMINI.md`, `~/.gemini/AGENTS.md`, `~/.gemini/config/GEMINI.md`, or `~/.gemini/config/rules/` load into therapy sessions as well. Add an explicit precedence line in `AGENTS.md` so the therapy persona and boundaries outrank them outside maintainer mode.
 - **Phone use.** Remote Control steers a session running on the client's own computer (where workspace hooks run). Remote Agents run in Google's cloud; do not use Remote Agents for therapy sessions unless crisis-hook firing there is proven.
@@ -80,9 +81,10 @@ antigravity/
 ## Honest limits
 
 - **CLI tested, desktop app untested.** Part 1 (sessions, `SessionStart`, `PreInvocation` safety & context hooks, `/compact` reload, zero permission prompts) was verified end-to-end on Antigravity CLI 1.5.31. Prove each hook in the desktop app before relying on it there, or use `agy` in the terminal.
-- **Part 2 (scheduled dreams on `agy`) is not yet live-piloted on a dream server.** The CLI flag mapping, permission rules, error JSON, and transcript cleanup are documented from CLI 1.5.31 testing, but the exact quota-limit error wording in `AGY_ERROR` and Linux sandbox behavior for git/file edits must be verified during a by-hand pilot before switching a server timer over.
+- **Part 2 (scheduled dreams on `agy`) sandbox-tested, full dream run not yet live-piloted.** On Linux `agy` 1.6.3, headless `--agent dreamer`, allowed git/edit/write ops, deny-rule blocking (`.therapy/scripts/`, `~/.ssh/`, `rm`), and dual transcript cleanup (`conversations clean` + `rm -rf brain/<id>`) were verified in a throwaway repo. A real ingest/longform pilot and the exact `AGY_ERROR` quota wording should still be verified by hand before switching a server timer over.
 - **`inner-dialogue doctor` checks Claude Code hooks only.** A pass there says nothing about Antigravity.
 
 ## Changelog
 
+- **2026-12-23 (later):** added [`REVERT.md`](REVERT.md) for switching back or cleanly reverting to Claude Code only (preserving later sessions and dreams); framed patch explicitly as an agent-agnostic dual-harness setup; recorded Linux `agy` 1.6.3 sandbox verification results for Part 2.
 - **2026-12-23:** first release (part 1: sessions, `--compact` startup, wrapper hooks, offline and live verification; part 2: optional dreamer agent and `run.sh` engine switch for `agy`).

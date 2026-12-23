@@ -34,7 +34,7 @@ Or work through `INSTALL.md` by hand.
 | [`context-loader`](context-loader/) | A hook that tells the assistant which context files to read, based on what the client just said. | — |
 | [`dreaming`](dreaming/) | Offline memory consolidation between sessions, reviewed before it lands and undoable in one commit. Includes audit dreams (one at a time or across parallel subagents) and a research synthesis. | `base`, a git repo |
 | [`scheduled-dreams`](scheduled-dreams/) | Optional, after `dreaming`: session end writes only the note, small "ingest" dreams keep files current behind a gate, (part 3) a Linux server runs them by itself, and (part 4) longform dreams can land behind a gate too. | `dreaming` parts 1–3, `base`; a Linux server for part 3 |
-| [`antigravity`](antigravity/) | Move an existing Claude Code Inner Dialogue environment over to Google Antigravity (`agy` CLI) via `AGENTS.md`, compact startup, and wrapper hooks around existing hook scripts, while keeping Claude Code working as a rollback path. Includes optional scheduled-dream engine notes. | `base` (`scripts/startup.py`) |
+| [`antigravity`](antigravity/) | Agent-agnostic dual-harness setup for Google Antigravity (`agy` CLI) and Claude Code via `AGENTS.md` + `@AGENTS.md`, compact startup, and wrapper hooks, with optional scheduled-dream engine switch and a full rollback guide ([`REVERT.md`](antigravity/REVERT.md)) back to Claude Code only. | `base` (`scripts/startup.py`) |
 
 If you're outside the US, start with [`base/crisis-localization.md`](base/crisis-localization.md).
 

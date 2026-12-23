@@ -1,6 +1,6 @@
-# INSTALL — Antigravity Patch (Move from Claude Code)
+# INSTALL — Antigravity Patch (Agent-Agnostic Dual Setup)
 
-Migration and integration guide for moving an existing Claude Code Inner Dialogue environment over to Google Antigravity while keeping Claude Code working from the same vault as a rollback path. It is written to be applied against files that have **diverged** from the reference setup, so every change is anchored on a *concept* to find, not a line number. If you are an assistant reading this in maintainer mode: work through it against *this* setup's actual files, adapt names and pronouns, and don't assume the reference structure matches yours.
+Migration and integration guide for making an existing Claude Code Inner Dialogue environment **agent-agnostic** so it runs in Google Antigravity **or** Claude Code from the same vault. Everything Claude Code relies on stays intact, so you can switch back at any time or follow [`REVERT.md`](REVERT.md) to remove the Antigravity layer cleanly without losing any sessions or dreams. It is written to be applied against files that have **diverged** from the reference setup, so every change is anchored on a *concept* to find, not a line number. If you are an assistant reading this in maintainer mode: work through it against *this* setup's actual files, adapt names and pronouns, and don't assume the reference structure matches yours.
 
 Leave `.therapy/safety-protocol.md`, `.therapy/persona.md`, `.therapy/hooks/`, and `.claude/` unchanged.
 
@@ -223,7 +223,7 @@ If hooks do not fire in the desktop app, use `agy` in the terminal until they do
 
 ## Part 2 — Scheduled dreams on `agy` (optional, requires `scheduled-dreams`)
 
-> **Status note:** This part is documented from CLI 1.5.31 behavior and has not yet been live-piloted on a dream server. Keep the timer on `claude` until a by-hand ingest and a by-hand longform both pass the gate on `agy`.
+> **Status note:** Allowed git/edit/write ops, `--agent dreamer`, deny-rule blocking, and dual transcript cleanup (`conversations clean` + `rm -rf brain/<id>`) were verified on Linux `agy` 1.6.3 in a throwaway repo, while a full real ingest/longform pilot and exact `AGY_ERROR` quota wording should still be verified by hand. Keep the timer on `claude` until a by-hand ingest and a by-hand longform both pass the gate on `agy`. To switch back at any time, see [`REVERT.md`](REVERT.md).
 
 ### 2.1 Add the Antigravity dreamer agent
 
